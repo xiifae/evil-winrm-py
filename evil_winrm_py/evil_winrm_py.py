@@ -380,6 +380,11 @@ def format_ps_object(obj) -> str:
     type_names = getattr(obj, "types", None) or []
     is_type_name = not text or text in type_names
 
+    if (not text or text == "None") and hasattr(obj, "property_sets"):
+        psets = getattr(obj, "property_sets", None) or []
+        if psets and isinstance(psets, list) and isinstance(psets[0], str):
+            return "\n".join(psets)
+
     if props and is_type_name:
         width = max(len(str(k)) for k in props)
         lines = []
@@ -608,11 +613,9 @@ def get_local_path_suggestions(
                         suggestions.append(str(entry))
     except (FileNotFoundError, NotADirectoryError, PermissionError):
         pass
-    finally:
-        if extension:
-            # Sort suggestions alphabetically, prioritizing those that match the extension
-            return sorted(suggestions, key=lambda x: not x.endswith(extension))
-        return suggestions
+    if extension:
+        return sorted(suggestions, key=lambda x: not x.endswith(extension))
+    return suggestions
 
 
 class CommandPathCompleter(Completer):
